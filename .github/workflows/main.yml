@@ -16,6 +16,9 @@ jobs:
       - run: pip install modal
       - name: Deploy Modal App
         env:
-          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
-          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
-        run: modal deploy modal_app.py
+          RAW_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          RAW_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          export MODAL_TOKEN_ID="$(printf '%s' "$RAW_ID" | tr -d '[:space:]')"
+          export MODAL_TOKEN_SECRET="$(printf '%s' "$RAW_SECRET" | tr -d '[:space:]')"
+          modal deploy modal_app.py

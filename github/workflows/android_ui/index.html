@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 3D Documentary Studio</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1120; color: #e2e8f0; margin: 0; padding: 16px; }
+    .card { max-width: 520px; margin: 0 auto; background: #1e293b; border-radius: 14px; padding: 18px; }
+    h1 { font-size: 1.2rem; margin: 0 0 12px; color: #38bdf8; }
+    label { display: block; font-size: 0.85rem; margin: 10px 0 4px; color: #94a3b8; }
+    input, textarea, button { width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #334155; padding: 10px; font-size: 1rem; }
+    input, textarea { background: #0f172a; color: #f8fafc; }
+    button { margin-top: 14px; background: #0284c7; color: #fff; font-weight: 600; border: none; cursor: pointer; }
+    button:disabled { opacity: 0.5; }
+    #status { margin-top: 12px; font-size: 0.9rem; color: #fbbf24; }
+    video { width: 100%; border-radius: 10px; margin-top: 14px; display: none; }
+    a#dl { display: none; margin-top: 8px; color: #38bdf8; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>AI 3D Science Studio (Android)</h1>
+    <label>Modal FastAPI Endpoint URL</label>
+    <input id="apiUrl" type="url" placeholder="https://your-user--ai-3d-science-studio-web-api.modal.run" />
+    <label>Documentary Instruction (Hindi/English)</label>
+    <textarea id="prompt" rows="3" placeholder="Explain how a carbon atom bonds in space with orbiting camera..."></textarea>
+    <label>Sketchfab Character URL or UID (Optional)</label>
+    <input id="sketchfab" type="text" placeholder="https://sketchfab.com/3d-models/... or 32-char UID" />
+    <label>Duration (seconds)</label>
+    <input id="dur" type="number" value="5" min="3" max="30" />
+    <button id="goBtn" onclick="startJob()">Generate 3D Documentary</button>
+    <div id="status">Ready.</div>
+    <video id="player" controls playsinline></video>
+    <a id="dl" download="science_documentary.mp4">Download MP4</a>
+  </div>
+  <script>
+    async function startJob() {
+      const base = document.getElementById('apiUrl').value.replace(/\/$/, '');
+      const prompt = document.getElementById('prompt').value.trim();
+      const sketchfab_uid_or_url = document.getElementById('sketchfab').value.trim();
+      const duration_sec = parseFloat(document.getElementById('dur').value || '5');
+      if (!base || !prompt) return alert('Enter API URL and prompt');
+
+      const btn = document.getElementById('goBtn');
+      const status = document.getElementById('status');
+      btn.disabled = true;
+      status.textContent = 'Submitting job to Modal GPU...';
+
+      try {
+        const res = await fetch(`${base}/generate`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ prompt, duration_sec, sketchfab_uid_or_url })
+        });
+        const { call_id } = await res.json();
+        status.textContent = `Rendering in Blender... (Job ${call_id})`;
+
+        const timer = setInterval(async () => {
+          const sRes = await fetch(`${base}/status/${call_id}`);
+          const sData = await sRes.json();
+          if (sData.status === 'completed') {
+            clearInterval(timer);
+            const vidUrl = `${base}${sData.download_url}`;
+            const player = document.getElementById('player');
+            const dl = document.getElementById('dl');
+            player.src = vidUrl; player.style.display = 'block';
+            dl.href = vidUrl; dl.style.display = 'block';
+            status.textContent = 'Completed! Ready to play or download.';
+            btn.disabled = false;
+          } else if (sData.status === 'failed') {
+            clearInterval(timer);
+            status.textContent = 'Failed: ' + sData.error;
+            btn.disabled = false;
+          }
+        }, 4000);
+      } catch (e) {
+        status.textContent = 'Error: ' + e.message;
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

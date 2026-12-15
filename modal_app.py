@@ -26,7 +26,7 @@ vol = modal.Volume.from_name("ai-3d-studio-outputs", create_if_missing=True)
 
 @app.function(
     image=blender_image,
-    gpu="T4",
+    cpu=4.0, memory=4096,
     timeout=600,
     secrets=[modal.Secret.from_name("gemini-api-secret")],
     volumes={"/outputs": vol},

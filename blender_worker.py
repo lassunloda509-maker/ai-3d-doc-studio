@@ -21,9 +21,10 @@ def parse_args():
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--duration", type=float, default=5.0)
     parser.add_argument("--fps", type=int, default=24)
-    parser.add_argument("--width", type=int, default=1280)
-    parser.add_argument("--height", type=int, default=720)
-    parser.add_argument("--samples", type=int, default=32)
+    parser.add_argument("--width", type=int, default=854)
+parser.add_argument("--height", type=int, default=480)
+parser.add_argument("--samples", type=int, default=4)
+
     return parser.parse_args(argv)
 
 

@@ -48,4 +48,17 @@ def mux_video(
         "-c:a", "aac", "-shortest",
         os.path.abspath(out_mp4),
     ]
-    subprocess.run(cmd, cwd=work_dir, check=True)
+        try:
+        subprocess.run(cmd, cwd=work_dir, check=True)
+    except subprocess.CalledProcessError:
+        cmd_no_sub = [
+            "ffmpeg", "-y",
+            "-framerate", str(fps),
+            "-i", os.path.join(os.path.abspath(frames_dir), frame_pattern),
+            "-i", os.path.abspath(audio_path),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-shortest",
+            os.path.abspath(out_mp4),
+        ]
+        subprocess.run(cmd_no_sub, cwd=work_dir, check=True)
+        

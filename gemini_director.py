@@ -44,7 +44,8 @@ def generate_documentary_plan(prompt: str, duration_sec: float = 5.0) -> Documen
 
     client = genai.Client(api_key=api_key)
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.8-flash",
+
         contents=f"Topic: {prompt}\nTarget duration: {duration_sec} seconds.",
         config=types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,

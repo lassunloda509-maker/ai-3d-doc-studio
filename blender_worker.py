@@ -103,11 +103,16 @@ def main():
     os.makedirs(args.out_dir, exist_ok=True)
     total_frames = max(1, int(args.duration * args.fps))
 
-    if args.scene_script and os.path.exists(args.scene_script):
-        with open(args.scene_script, "r", encoding="utf-8") as f:
-            exec(compile(f.read(), args.scene_script, "exec"), {"bpy": bpy, "math": math})
+        if args.scene_script and os.path.exists(args.scene_script):
+        try:
+            with open(args.scene_script, "r", encoding="utf-8") as f:
+                exec(compile(f.read(), args.scene_script, "exec"), {"bpy": bpy, "math": math})
+        except Exception as e:
+            print("Scene script error, using default scene:", e)
+            build_default_science_scene(total_frames)
     else:
         build_default_science_scene(total_frames)
+        
 
     # Import optional Sketchfab character/model (.glb / .gltf)
     if args.character_gltf and os.path.exists(args.character_gltf):
